@@ -565,7 +565,7 @@ export const ForSaleManager: React.FC<ForSaleManagerProps> = ({
               className="w-full pr-10 pl-4 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#123b4a] focus:outline-hidden transition-all"
             />
             {searchTerm && (
-              <button
+              <button type="button"
                 onClick={() => setSearchTerm('')}
                 className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
               >
@@ -694,7 +694,7 @@ export const ForSaleManager: React.FC<ForSaleManagerProps> = ({
           <p className="text-xs text-slate-500 max-w-md mx-auto">
             يمكنك تغيير كلمات البحث أو اختيار قسم آخر، أو إضافة جهاز جديد للبيع وتوثيق مواصفاته.
           </p>
-          <button
+          <button type="button"
             onClick={handleOpenAddModal}
             className="px-6 py-2.5 rounded-xl bg-[#123b4a] text-white font-bold text-xs hover:bg-[#174c5d] transition-colors cursor-pointer"
           >
@@ -911,7 +911,7 @@ export const ForSaleManager: React.FC<ForSaleManagerProps> = ({
                   <tr key={item.id} className="hover:bg-slate-50/80 transition-colors">
                     <td className="p-4">
                       <div className="flex items-center gap-3">
-                        <img
+                        <img loading="lazy"
                           src={item.image}
                           alt={item.title}
                           referrerPolicy="no-referrer"
@@ -999,7 +999,7 @@ export const ForSaleManager: React.FC<ForSaleManagerProps> = ({
                 </div>
               </div>
 
-              <button
+              <button type="button"
                 onClick={() => setIsModalOpen(false)}
                 className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:bg-slate-200 transition-colors"
               >
@@ -1212,7 +1212,7 @@ export const ForSaleManager: React.FC<ForSaleManagerProps> = ({
                   <div className="flex flex-col sm:flex-row items-center gap-4">
                     <div className="w-24 h-24 rounded-2xl bg-white border border-slate-200 overflow-hidden flex items-center justify-center shrink-0">
                       {formData.image ? (
-                        <img
+                        <img loading="lazy"
                           src={formData.image}
                           alt="preview"
                           referrerPolicy="no-referrer"
@@ -1289,7 +1289,7 @@ export const ForSaleManager: React.FC<ForSaleManagerProps> = ({
                   <div className="flex flex-wrap items-center gap-3">
                     {formData.additionalImages.map((imgUrl, idx) => (
                       <div key={idx} className="relative w-20 h-20 rounded-2xl bg-white border border-slate-200 overflow-hidden group">
-                        <img
+                        <img loading="lazy"
                           src={imgUrl}
                           alt={`gallery ${idx}`}
                           referrerPolicy="no-referrer"
@@ -1360,7 +1360,7 @@ export const ForSaleManager: React.FC<ForSaleManagerProps> = ({
                 const allImgs = [previewItem.image, ...(previewItem.additionalImages || [])];
                 const currentImg = allImgs[previewActiveImgIdx] || previewItem.image;
                 return (
-                  <img
+                  <img loading="lazy"
                     src={currentImg}
                     alt={previewItem.title}
                     referrerPolicy="no-referrer"
@@ -1369,7 +1369,7 @@ export const ForSaleManager: React.FC<ForSaleManagerProps> = ({
                 );
               })()}
 
-              <button
+              <button type="button"
                 onClick={() => setPreviewItem(null)}
                 className="absolute top-4 left-4 w-9 h-9 rounded-full bg-slate-900/80 text-white flex items-center justify-center hover:bg-slate-900"
               >
@@ -1385,14 +1385,14 @@ export const ForSaleManager: React.FC<ForSaleManagerProps> = ({
             {previewItem.additionalImages && previewItem.additionalImages.length > 0 && (
               <div className="p-3 bg-slate-900 flex items-center gap-2 overflow-x-auto">
                 {[previewItem.image, ...previewItem.additionalImages].map((img, i) => (
-                  <button
+                  <button type="button"
                     key={i}
                     onClick={() => setPreviewActiveImgIdx(i)}
                     className={`w-14 h-14 rounded-xl overflow-hidden border-2 shrink-0 transition-all ${
                       previewActiveImgIdx === i ? 'border-[#d97706] scale-105' : 'border-transparent opacity-60'
                     }`}
                   >
-                    <img src={img} alt="thumb" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
+                    <img loading="lazy" src={img} alt="thumb" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                   </button>
                 ))}
               </div>
@@ -1465,7 +1465,7 @@ export const ForSaleManager: React.FC<ForSaleManagerProps> = ({
                   <span>اختبار رابط استفسار الواتساب للعملاء</span>
                 </a>
 
-                <button
+                <button type="button"
                   onClick={() => setPreviewItem(null)}
                   className="px-5 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs hover:bg-slate-200 transition-colors"
                 >

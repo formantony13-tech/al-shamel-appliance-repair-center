@@ -163,7 +163,7 @@ export const TroubleshootingGuideModal: React.FC<TroubleshootingGuideModalProps>
       <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 relative max-h-[90vh] overflow-y-auto">
 
         {/* Close Button */}
-        <button
+        <button type="button"
           onClick={onClose}
           className="absolute top-5 left-5 p-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 transition-colors"
           title="إغلاق"
@@ -189,7 +189,7 @@ export const TroubleshootingGuideModal: React.FC<TroubleshootingGuideModalProps>
         {/* Category Selector Tabs */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6">
           {GUIDES.map((guide, idx) => (
-            <button
+            <button type="button"
               key={guide.category}
               onClick={() => {
                 setActiveCategoryIndex(idx);

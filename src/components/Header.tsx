@@ -55,6 +55,7 @@ export const Header: React.FC<HeaderProps> = ({
       if (window.location.hash === '#/works') setActiveHash('#works');
       else if (window.location.hash === '#/reviews-contact') setActiveHash('#reviews');
       else if (window.location.hash === '#/#services') setActiveHash('#services');
+      else if (window.location.hash === '#for-sale-section') setActiveHash('#for-sale-section');
       else handleScroll();
     };
     window.addEventListener('scroll', handleScroll, { passive: true });

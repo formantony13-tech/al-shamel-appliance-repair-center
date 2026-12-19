@@ -82,7 +82,7 @@ export const AdminBookingsTab: React.FC<AdminBookingsTabProps> = ({
     const rawPhone = booking.phoneNumber.replace(/\D/g, '');
     const cleanPhone = rawPhone.startsWith('0') ? `2${rawPhone}` : rawPhone.startsWith('2') ? rawPhone : `20${rawPhone}`;
     const msg = `مرحباً بك أستاذ ${booking.fullName} معك مركز قطب للحل السريع لصيانة الأجهزة المنزلية بخصوص طلب الصيانة كود (${booking.id}) لجهاز (${booking.deviceType}). هل الموعد مناسب لتواجد الفني؟`;
-    window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, '_blank');
+    window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -214,7 +214,7 @@ export const AdminBookingsTab: React.FC<AdminBookingsTabProps> = ({
                 <span className="font-mono text-xs font-bold text-slate-400">كود الحجز:</span>
                 <span className="font-mono text-sm font-black text-[#123b4a] mr-1">{selectedBooking.id}</span>
               </div>
-              <button 
+              <button type="button" 
                 onClick={() => setSelectedBooking(null)} 
                 className="p-1 rounded-full text-slate-400 hover:bg-slate-100"
               >
@@ -265,7 +265,7 @@ export const AdminBookingsTab: React.FC<AdminBookingsTabProps> = ({
               {selectedBooking.imageUrl && (
                 <div className="space-y-1">
                   <span className="font-bold text-slate-700 block">صورة الجهاز المرفقة:</span>
-                  <img
+                  <img loading="lazy"
                     src={selectedBooking.imageUrl}
                     alt="صورة العطل"
                     className="w-full h-44 object-cover rounded-xl border border-slate-200"

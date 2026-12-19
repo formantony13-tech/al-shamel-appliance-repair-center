@@ -570,7 +570,7 @@ ${formData.issueDescription.trim()}
                       </label>
                       {appliancePhoto ? (
                         <div className="relative aspect-[16/8] rounded-2xl overflow-hidden border border-slate-200">
-                          <img src={appliancePhoto} alt="معاينة صورة الجهاز" className="w-full h-full object-cover" />
+                          <img loading="lazy" src={appliancePhoto} alt="معاينة صورة الجهاز" className="w-full h-full object-cover" />
                           <button
                             type="button"
                             onClick={() => setAppliancePhoto('')}

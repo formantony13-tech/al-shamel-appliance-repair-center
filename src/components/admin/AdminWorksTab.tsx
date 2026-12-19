@@ -307,7 +307,7 @@ export const AdminWorksTab: React.FC<AdminWorksTabProps> = ({
           <ImageIcon className="w-12 h-12 mx-auto text-slate-300" />
           <h4 className="text-sm font-black text-slate-800">لا توجد أعمال مطابقة لخيارات البحث</h4>
           <p className="text-xs text-slate-500">يمكنك إضافة عمل جديد أو تغيير كلمات وتصنيفات البحث</p>
-          <button
+          <button type="button"
             onClick={handleOpenAddModal}
             className="px-5 py-2.5 rounded-xl bg-[#123b4a] text-white font-bold text-xs hover:bg-[#174c5d] transition-colors"
           >
@@ -435,7 +435,7 @@ export const AdminWorksTab: React.FC<AdminWorksTabProps> = ({
                   </p>
                 </div>
               </div>
-              <button
+              <button type="button"
                 onClick={() => setIsModalOpen(false)}
                 className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:bg-slate-200 transition-colors"
               >
@@ -575,7 +575,7 @@ export const AdminWorksTab: React.FC<AdminWorksTabProps> = ({
                   <div className="flex flex-col sm:flex-row items-center gap-4">
                     <div className="w-24 h-24 rounded-2xl bg-white border border-slate-200 overflow-hidden flex items-center justify-center shrink-0">
                       {formData.image ? (
-                        <img
+                        <img loading="lazy"
                           src={formData.image}
                           alt="preview"
                           referrerPolicy="no-referrer"
@@ -641,7 +641,7 @@ export const AdminWorksTab: React.FC<AdminWorksTabProps> = ({
                   <div className="flex flex-col sm:flex-row items-center gap-4">
                     <div className="w-20 h-20 rounded-2xl bg-white border border-slate-200 overflow-hidden flex items-center justify-center shrink-0">
                       {formData.beforeImage ? (
-                        <img
+                        <img loading="lazy"
                           src={formData.beforeImage}
                           alt="before preview"
                           referrerPolicy="no-referrer"
@@ -712,13 +712,13 @@ export const AdminWorksTab: React.FC<AdminWorksTabProps> = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm overflow-y-auto">
           <div className="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-100 my-8 text-right">
             <div className="relative aspect-16/10 bg-slate-900">
-              <img
+              <img loading="lazy"
                 src={previewWork.image}
                 alt={previewWork.title}
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
               />
-              <button
+              <button type="button"
                 onClick={() => setPreviewWork(null)}
                 className="absolute top-4 left-4 w-9 h-9 rounded-full bg-slate-900/80 text-white flex items-center justify-center hover:bg-slate-900"
               >
@@ -739,7 +739,7 @@ export const AdminWorksTab: React.FC<AdminWorksTabProps> = ({
                 </p>
               </div>
               <div className="pt-3 border-t border-slate-100 flex justify-end">
-                <button
+                <button type="button"
                   onClick={() => setPreviewWork(null)}
                   className="px-5 py-2 rounded-xl bg-slate-900 text-white font-bold text-xs"
                 >

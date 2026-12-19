@@ -87,7 +87,7 @@ export const AdminCustomersTab: React.FC<AdminCustomersTabProps> = ({
     const raw = customer.phone.replace(/\D/g, '');
     const cleanPhone = raw.startsWith('0') ? `2${raw}` : raw.startsWith('2') ? raw : `20${raw}`;
     const msg = `مرحباً بك أستاذ ${customer.name} معك مركز قطب للحل السريع لصيانة الأجهزة المنزلية. نتشرف بخدمتكم دائماً!`;
-    window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, '_blank');
+    window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -197,7 +197,7 @@ export const AdminCustomersTab: React.FC<AdminCustomersTabProps> = ({
                 <Users className="w-4 h-4 text-[#d97706]" />
                 <span>{editingCustomer ? 'تعديل بيانات العميل' : 'إضافة عميل جديد'}</span>
               </h3>
-              <button 
+              <button type="button" 
                 onClick={() => setIsModalOpen(false)} 
                 className="p-1 rounded-full text-slate-400 hover:bg-slate-100"
               >

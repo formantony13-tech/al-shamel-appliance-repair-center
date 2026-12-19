@@ -160,7 +160,7 @@ export const ForSaleSection: React.FC<ForSaleSectionProps> = ({ settings }) => {
         {/* Categories Filter Tabs */}
         {items.length > 0 && <div className="flex items-center justify-center gap-2 overflow-x-auto pb-4 mb-10 no-scrollbar">
           {CATEGORIES.map(cat => (
-            <button
+            <button type="button"
               key={cat.value}
               id={`for-sale-filter-${cat.value}`}
               onClick={() => {
@@ -433,7 +433,7 @@ export const ForSaleSection: React.FC<ForSaleSectionProps> = ({ settings }) => {
                 className="w-full h-full object-cover"
                 loading="lazy"
               />
-              <button
+              <button type="button"
                 onClick={() => setSelectedItem(null)}
                 className="absolute top-4 left-4 w-9 h-9 rounded-full bg-slate-900/80 backdrop-blur-sm text-white flex items-center justify-center hover:bg-slate-900 transition-colors cursor-pointer"
               >

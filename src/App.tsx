@@ -1,7 +1,9 @@
-import React, { lazy, Suspense, useState, useEffect } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useRef } from 'react';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { ServicesSection } from './components/ServicesSection';
+import { HowItWorksSection } from './components/HowItWorksSection';
+import { BeforeAfterSlider } from './components/BeforeAfterSlider';
 import { WhyUsSection } from './components/WhyUsSection';
 import { WorksGallery } from './components/WorksGallery';
 import { ForSaleSection } from './components/ForSaleSection';
@@ -48,6 +50,7 @@ export default function App() {
   // Toast notifications queue
   const [toasts, setToasts] = useState<ToastNotification[]>([]);
   const [hashRoute, setHashRoute] = useState(() => window.location.hash);
+  const pendingScrollTargetRef = useRef<string | null>(null);
 
   useEffect(() => {
     const handleHashChange = () => {
@@ -55,16 +58,33 @@ export default function App() {
       setHashRoute(nextHash);
       setIsAdminDashboardOpen(nextHash === '#/admin');
       if (nextHash === '#for-sale-section') {
-        window.setTimeout(() => document.getElementById('for-sale-section')?.scrollIntoView({ behavior: 'smooth' }), 60);
+        pendingScrollTargetRef.current = 'for-sale-section';
+        return;
       }
       if (nextHash === '#/#services') {
-        window.setTimeout(() => document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' }), 100);
+        pendingScrollTargetRef.current = 'services';
+        return;
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (!pendingScrollTargetRef.current) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     };
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
+
+  useEffect(() => {
+    const targetId = pendingScrollTargetRef.current;
+    if (!targetId) return;
+    pendingScrollTargetRef.current = null;
+    const timer = window.setTimeout(() => {
+      const el = document.getElementById(targetId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 100);
+    return () => window.clearTimeout(timer);
+  }, [hashRoute]);
 
   // Load from Central Firestore Database on Startup
   useEffect(() => {
@@ -174,15 +194,23 @@ export default function App() {
   };
 
   // Scroll to booking with pre-selected device
+  const navigateToBooking = () => {
+    pendingScrollTargetRef.current = 'booking';
+    if (window.location.hash === '#/reviews-contact') {
+      pendingScrollTargetRef.current = null;
+      document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      window.location.hash = '#/reviews-contact';
+    }
+  };
+
   const handleSelectService = (serviceCategory: string) => {
     setSelectedDeviceForBooking(serviceCategory);
-    window.location.hash = '#/reviews-contact';
-    window.setTimeout(() => document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth' }), 100);
+    navigateToBooking();
   };
 
   const handleOpenBooking = () => {
-    window.location.hash = '#/reviews-contact';
-    window.setTimeout(() => document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth' }), 100);
+    navigateToBooking();
   };
 
   const openServicePage = (serviceId: string) => {
@@ -212,12 +240,7 @@ export default function App() {
       <LandingDetailPage
         page={detailPage}
         settings={settings}
-        onBook={() => {
-          window.location.hash = '#/reviews-contact';
-          window.setTimeout(() => {
-            document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth' });
-          }, 120);
-        }}
+        onBook={navigateToBooking}
       />
     );
   }
@@ -238,6 +261,7 @@ export default function App() {
             <>
               <Hero onOpenBooking={handleOpenBooking} settings={settings} />
               <ServicesSection onSelectService={handleSelectService} onOpenService={openServicePage} />
+              <HowItWorksSection />
               <WhyUsSection settings={settings} />
               <ForSaleSection settings={settings} />
               {works.length > 0 && (
@@ -257,25 +281,32 @@ export default function App() {
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
                       {works.slice(0, 4).map((work) => (
-                        <a
+                        <div
                           key={work.id}
-                          href="#/works"
                           className="group rounded-2xl overflow-hidden bg-slate-50 border border-slate-200 hover:border-[#d97706]/50 hover:shadow-lg transition-all flex flex-col"
                         >
-                          <div className="relative aspect-[4/3] overflow-hidden bg-slate-200">
-                            <img src={work.image} alt={work.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                            <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
-                              <span className="px-2.5 py-0.5 rounded-lg bg-[#123b4a]/90 text-white text-[10px] font-black">{work.category}</span>
-                              {work.beforeImage && (
-                                <span className="px-2 py-0.5 rounded-lg bg-[#d97706] text-white text-[10px] font-black">قبل / بعد</span>
-                              )}
-                            </div>
-                          </div>
-                          <div className="p-3.5 text-right">
+                          {work.beforeImage ? (
+                            <BeforeAfterSlider
+                              beforeImage={work.beforeImage}
+                              afterImage={work.image}
+                              alt={work.title}
+                              className="aspect-[4/3]"
+                            />
+                          ) : (
+                            <a href="#/works" className="block relative aspect-[4/3] overflow-hidden bg-slate-200">
+                              <img src={work.image} alt={work.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                              <span className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-lg bg-[#123b4a]/90 text-white text-[10px] font-black">{work.category}</span>
+                            </a>
+                          )}
+                          <a href="#/works" className="block p-3.5 text-right flex-1">
                             <h3 className="text-sm font-black text-[#123b4a] leading-snug line-clamp-2 group-hover:text-[#d97706] transition-colors">{work.title}</h3>
-                            {work.brand && <p className="text-[11px] font-bold text-slate-500 mt-1">{work.brand}</p>}
-                          </div>
-                        </a>
+                            {work.brand && (
+                              <p className="text-[11px] font-bold text-slate-500 mt-1">
+                                {work.brand}{work.beforeImage ? ' • اسحب للمقارنة' : ''}
+                              </p>
+                            )}
+                          </a>
+                        </div>
                       ))}
                     </div>
                   </div>

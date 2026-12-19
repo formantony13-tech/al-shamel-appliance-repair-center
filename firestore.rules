@@ -69,6 +69,7 @@ service cloud.firestore {
 
     function isValidBookingCreate(data) {
       return data.keys().hasAll(['id', 'fullName', 'phoneNumber', 'address', 'deviceType', 'issueDescription', 'status', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['id', 'fullName', 'phoneNumber', 'address', 'deviceType', 'brand', 'issueDescription', 'preferredTime', 'status', 'notes', 'technicianName', 'estimatedCost', 'imageUrl', 'createdAt', 'updatedAt']) &&
              data.id is string && data.id.size() >= 3 && data.id.size() <= 64 &&
              data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100 &&
              data.phoneNumber is string && data.phoneNumber.size() >= 8 && data.phoneNumber.size() <= 25 &&
@@ -146,6 +147,9 @@ service cloud.firestore {
 
     function isValidReviewCreate(data) {
       return data.keys().hasAll(['id', 'name', 'deviceType', 'rating', 'comment', 'date', 'avatarLetter', 'verified', 'status', 'createdAt']) &&
+             data.keys().hasOnly(['id', 'name', 'deviceType', 'rating', 'comment', 'date', 'image', 'avatarLetter', 'verified', 'bookingId', 'status', 'createdAt']) &&
+             (!('image' in data) || (data.image is string && data.image.size() <= 600000)) &&
+             (!('bookingId' in data) || (data.bookingId is string && data.bookingId.size() <= 64)) &&
              data.id is string && data.id.size() <= 64 &&
              data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
              data.deviceType is string && data.deviceType.size() <= 50 &&
@@ -241,7 +245,7 @@ service cloud.firestore {
     // -------------------------------------------------------------
     match /bookings/{bookingId} {
       // Public creation with strict validation and NEW status
-      allow create: if isValidId(bookingId) && isValidBookingCreate(incoming());
+      allow create: if isValidId(bookingId) && isValidBookingCreate(incoming()) && incoming().id == bookingId;
       
       // Strict Privacy: Only authenticated Admins can read or list customer booking docs!
       allow read, list: if isAdmin();
@@ -308,7 +312,7 @@ service cloud.firestore {
       allow list, get: if resource.data.status == 'APPROVED' || isAdmin();
       
       // Public can submit a new review; enforced status PENDING and verified false
-      allow create: if isValidId(reviewId) && isValidReviewCreate(incoming());
+      allow create: if isValidId(reviewId) && isValidReviewCreate(incoming()) && incoming().id == reviewId;
       
       // Only Admin can moderate, approve, or delete reviews
       allow update, delete: if isValidId(reviewId) && isAdmin();

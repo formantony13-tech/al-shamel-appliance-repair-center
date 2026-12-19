@@ -53,7 +53,7 @@ export const WarrantyCertificateModal: React.FC<WarrantyCertificateModalProps> =
         {/* Actions Bar (Hidden in Print) */}
         <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100 print:hidden">
           <div className="flex items-center gap-2">
-            <button
+            <button type="button"
               onClick={handlePrint}
               className="px-4 py-2.5 rounded-xl bg-[#123b4a] hover:bg-[#174c5d] text-white text-xs sm:text-sm font-black flex items-center gap-2 shadow-md transition-all"
             >
@@ -61,7 +61,7 @@ export const WarrantyCertificateModal: React.FC<WarrantyCertificateModalProps> =
               <span>طباعة شهادة الضمان / حفظ PDF</span>
             </button>
           </div>
-          <button
+          <button type="button"
             onClick={onClose}
             className="p-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 transition-colors"
             title="إغلاق"

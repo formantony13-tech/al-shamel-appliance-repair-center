@@ -54,7 +54,7 @@ body {
   background: var(--page-bg);
 }
 
-/* Responsive service grid: 2 columns mobile, 3 tablet, 4 desktop. */
+/* Responsive service grid: 2 columns mobile, 3 tablet & desktop (balanced 3x2 for 6 services). */
 @media (min-width: 768px) and (max-width: 1024px) {
   .services-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
@@ -63,7 +63,7 @@ body {
 
 @media (min-width: 1025px) {
   .services-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   }
 }
 

@@ -59,7 +59,7 @@ export function recordBookingSubmission(phoneNumber: string): void {
     record.timestamps.push(now);
     record.lastPhone = phoneNumber;
 
-    localStorage.setItem(RATE_LIMIT_STORAGE_KEY, JSON.stringify(record));
+    try { localStorage.setItem(RATE_LIMIT_STORAGE_KEY, JSON.stringify(record)); } catch { /* ignore storage quota/privacy restrictions */ }
   } catch {
     // Ignore storage quota errors
   }

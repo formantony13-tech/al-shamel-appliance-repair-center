@@ -277,7 +277,7 @@ export const AdminCustomizationTab: React.FC<AdminCustomizationTabProps> = ({
           <div className="space-y-2">
             <label className="font-bold text-slate-700 block">معاينة الصورة الحالية</label>
             <div className="relative h-48 rounded-2xl overflow-hidden border-2 border-slate-200 bg-slate-900 shadow-inner group">
-              <img
+              <img loading="lazy"
                 src={form.heroBannerImage || DEFAULT_SETTINGS.heroBannerImage}
                 alt="Hero Banner Preview"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"

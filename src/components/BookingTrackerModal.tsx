@@ -124,7 +124,7 @@ export const BookingTrackerModal: React.FC<BookingTrackerModalProps> = ({
       <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 relative text-right max-h-[90vh] overflow-y-auto">
         
         {/* Close Button */}
-        <button
+        <button type="button"
           onClick={onClose}
           className="absolute top-5 left-5 p-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 transition-colors"
           title="إغلاق"

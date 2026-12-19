@@ -244,7 +244,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                   {/* Optional Repair Photo with Fallback */}
                   {review.image && (
                     <div className="mt-4 rounded-2xl overflow-hidden border border-slate-200 relative group/img aspect-[16/9] bg-slate-100">
-                      <img
+                      <img loading="lazy"
                         src={review.image}
                         alt={`صورة جهاز ${review.name}`}
                         className="w-full h-full object-cover cursor-pointer hover:scale-105 transition-transform duration-300"
@@ -433,7 +433,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                   
                   {reviewImage ? (
                     <div className="relative aspect-[16/8] rounded-xl overflow-hidden border border-slate-200">
-                      <img src={reviewImage} alt="صورة التقييم" className="w-full h-full object-cover" />
+                      <img loading="lazy" src={reviewImage} alt="صورة التقييم" className="w-full h-full object-cover" />
                       <button
                         type="button"
                         onClick={() => setReviewImage('')}
@@ -497,7 +497,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
               >
                 <X className="w-6 h-6" />
               </button>
-              <img src={zoomImage} alt="تكبير الصورة" className="w-full h-full object-contain" />
+              <img loading="lazy" src={zoomImage} alt="تكبير الصورة" className="w-full h-full object-contain" />
             </div>
           </div>
         )}

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://formantony13-tech.github.io/al-shamel-appliance-repair-center/sitemap.xml

@@ -53,6 +53,7 @@ import {
   signInWithEmailAndPassword,
   signInWithPopup,
   signInWithRedirect,
+  getRedirectResult,
   GoogleAuthProvider,
   EmailAuthProvider,
   reauthenticateWithCredential,
@@ -107,16 +108,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [isAuthLoading, setIsAuthLoading] = useState<boolean>(true);
   
   // Login Form States
-  const [loginEmail, setLoginEmail] = useState('');
+  const [loginEmail, setLoginEmail] = useState(() => {
+    try { return window.localStorage.getItem('qotb_admin_last_email') || ''; } catch { return ''; }
+  });
   const [loginPassword, setLoginPassword] = useState('');
   const [loginError, setLoginError] = useState('');
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [isGoogleLoggingIn, setIsGoogleLoggingIn] = useState(false);
 
   // Active Navigation Tab
-  const [activeTab, setActiveTab] = useState<
-    'overview' | 'bookings' | 'repairs' | 'customers' | 'reviews' | 'works' | 'for_sale' | 'pricing' | 'customization' | 'admins' | 'backup'
-  >('overview');
+  type AdminTabId = 'overview' | 'bookings' | 'repairs' | 'customers' | 'reviews' | 'works' | 'for_sale' | 'pricing' | 'customization' | 'admins' | 'backup';
+  const [activeTab, setActiveTab] = useState<AdminTabId>(() => {
+    try {
+      const saved = window.localStorage.getItem('qotb_admin_last_tab') as AdminTabId | null;
+      const valid: AdminTabId[] = ['overview', 'bookings', 'repairs', 'customers', 'reviews', 'works', 'for_sale', 'pricing', 'customization', 'admins', 'backup'];
+      return saved && valid.includes(saved) ? saved : 'overview';
+    } catch {
+      return 'overview';
+    }
+  });
+  useEffect(() => {
+    try { window.localStorage.setItem('qotb_admin_last_tab', activeTab); } catch { /* ignore */ }
+  }, [activeTab]);
 
   // Core Data States
   const [bookings, setBookings] = useState<BookingRecord[]>([]);
@@ -135,40 +148,85 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [auditReport, setAuditReport] = useState<Array<{ name: string; category: string; passed: boolean; details: string }> | null>(null);
   const [isRunningAudit, setIsRunningAudit] = useState(false);
 
-  // Firebase Auth Listener
+  // Close modal on Escape key for keyboard accessibility
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      setIsAuthLoading(true);
-      try {
-        if (user) {
-          setCurrentUser(user);
-          if (!user.emailVerified) {
-            setIsAuthenticated(false);
-            setLoginError('يرجى تفعيل البريد الإلكتروني المرتبط بالحساب قبل دخول لوحة الإدارة.');
-            return;
-          }
-          // Master owner auto-bootstrap using the verified account identity.
-          if (user.email && isMasterAdminEmail(user.email)) {
-            await bootstrapMasterAdmin(user);
-          }
-          const hasAdminPrivilege = await checkIsAdmin(user);
-          setIsAuthenticated(hasAdminPrivilege);
-          setLoginError(hasAdminPrivilege ? '' : `الحساب (${user.email}) لا يملك صلاحية إدارة مفعّلة.`);
-        } else {
-          setCurrentUser(null);
-          setIsAuthenticated(false);
-          setLoginError('');
-        }
-      } catch (error) {
-        console.error('Admin session verification failed:', error);
-        setIsAuthenticated(false);
-        setLoginError('تعذر التحقق من صلاحية الحساب. تحقق من الاتصال ثم أعد المحاولة.');
-      } finally {
-        setIsAuthLoading(false);
-      }
-    });
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
 
-    return () => unsubscribe();
+  // Firebase Auth Listener (awaits persistence first so saved sessions restore reliably)
+  useEffect(() => {
+    let active = true;
+    let unsubscribe: (() => void) | undefined;
+
+    (async () => {
+      try {
+        await authPersistenceReady;
+      } catch {
+        // Keep going; auth will fall back gracefully if storage is restricted
+      }
+      if (!active) return;
+
+      // Handle Google Sign-In redirect completion on mobile browsers where popups were blocked
+      try {
+        await getRedirectResult(auth);
+      } catch (redirectErr) {
+        console.warn('Google redirect sign-in returned an error:', redirectErr);
+        if (active) setLoginError('تعذر استكمال تسجيل الدخول عبر Google. جرّب فتح اللوحة من متصفح Chrome أو Safari.');
+      }
+      if (!active) return;
+
+      unsubscribe = onAuthStateChanged(auth, async (user) => {
+        if (!active) return;
+        setIsAuthLoading(true);
+        try {
+          if (user) {
+            setCurrentUser(user);
+            if (user.email) {
+              try { window.localStorage.setItem('qotb_admin_last_email', user.email); } catch { /* ignore */ }
+            }
+            if (!user.emailVerified) {
+              setIsAuthenticated(false);
+              setLoginError('يرجى تفعيل البريد الإلكتروني المرتبط بالحساب قبل دخول لوحة الإدارة.');
+              return;
+            }
+            const isMaster = Boolean(user.email && isMasterAdminEmail(user.email));
+            if (isMaster) {
+              try {
+                await bootstrapMasterAdmin(user);
+              } catch (bootErr) {
+                console.warn('Master bootstrap skipped (transient/offline):', bootErr);
+              }
+              setIsAuthenticated(true);
+              setLoginError('');
+              return;
+            }
+            const hasAdminPrivilege = await checkIsAdmin(user);
+            setIsAuthenticated(hasAdminPrivilege);
+            setLoginError(hasAdminPrivilege ? '' : `الحساب (${user.email}) لا يملك صلاحية إدارة مفعّلة.`);
+          } else {
+            clearPrivateLocalCaches();
+            setCurrentUser(null);
+            setIsAuthenticated(false);
+            setLoginError('');
+          }
+        } catch (error) {
+          console.error('Admin session verification failed:', error);
+          setIsAuthenticated(false);
+          setLoginError('تعذر التحقق من صلاحية الحساب. تحقق من الاتصال ثم أعد المحاولة.');
+        } finally {
+          if (active) setIsAuthLoading(false);
+        }
+      });
+    })();
+
+    return () => {
+      active = false;
+      if (unsubscribe) unsubscribe();
+    };
   }, []);
 
   // Load Dashboard Data
@@ -219,6 +277,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       const password = loginPassword;
 
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      try { window.localStorage.setItem('qotb_admin_last_email', email); } catch { /* ignore */ }
       if (!userCredential.user.emailVerified) {
         await signOut(auth);
         setLoginError('تم العثور على الحساب، لكن البريد الإلكتروني غير مفعّل. فعّل البريد ثم أعد تسجيل الدخول.');
@@ -297,8 +356,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           ? 'نطاق الموقع غير مضاف إلى Authorized domains في Firebase.'
           : err.code === 'auth/operation-not-allowed'
           ? 'تسجيل الدخول عبر Google غير مفعّل في Firebase بعد.'
-          : err.code === 'auth/popup-blocked'
-          ? 'المتصفح منع نافذة Google. اسمح بالنوافذ المنبثقة للموقع ثم حاول مرة أخرى.'
           : err.code === 'auth/popup-redirect-cancelled-by-user'
           ? 'تم إلغاء تسجيل الدخول عبر Google.'
           : 'تعذر تسجيل الدخول عبر Google حالياً. حاول مرة أخرى.');

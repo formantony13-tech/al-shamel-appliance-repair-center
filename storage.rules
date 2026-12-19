@@ -73,11 +73,13 @@ service firebase.storage {
     }
 
     match /private/customers/{fileName} {
-      allow read, write: if isAdmin() && isValidImage(5 * 1024 * 1024) && isValidImageExtension(fileName);
+      allow read: if isAdmin();
+      allow write: if isAdmin() && isValidImage(5 * 1024 * 1024) && isValidImageExtension(fileName);
     }
 
     match /private/repairs/{fileName} {
-      allow read, write: if isAdmin() && isValidImage(8 * 1024 * 1024) && isValidImageExtension(fileName);
+      allow read: if isAdmin();
+      allow write: if isAdmin() && isValidImage(8 * 1024 * 1024) && isValidImageExtension(fileName);
     }
 
     // -------------------------------------------------------------

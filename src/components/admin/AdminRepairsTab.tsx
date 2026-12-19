@@ -302,7 +302,7 @@ export const AdminRepairsTab: React.FC<AdminRepairsTabProps> = ({
                 <Wrench className="w-5 h-5 text-[#d97706]" />
                 <span>{editingJobId ? 'تعديل بطاقة الصيانة الفنية' : 'إنشاء بطاقة صيانة فنية جديدة'}</span>
               </h3>
-              <button 
+              <button type="button" 
                 onClick={() => setIsModalOpen(false)} 
                 className="p-1 rounded-full text-slate-400 hover:bg-slate-100"
               >
