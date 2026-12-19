@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { 
   fetchAllBookings, 
+  bookingsFetchStatus,
   updateBookingStatus, 
   deleteBooking, 
   fetchAllWorks, 
@@ -184,6 +185,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       ]);
 
       setBookings(bookingsData || []);
+      if (bookingsFetchStatus.stale) {
+        onShowToast('الإنترنت بطيء: المعروض آخر نسخة محفوظة على الجهاز وممكن ينقصها طلبات جديدة. حدّث الصفحة بعد ما النت يتحسن.', 'info');
+      }
       setCustomers(customersData || []);
       setRepairJobs(repairsData || []);
       setWorks(worksData || []);
@@ -440,16 +444,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const handleAddAdmin = async (email: string, password: string, displayName: string, role: 'SUPER_ADMIN' | 'ADMIN' | 'MANAGER' | 'TECHNICIAN') => {
     setIsSavingAdmin(true);
     try {
-      const newAdmin = await createAdminUser({
+      const { admin: newAdmin, verificationSent } = await createAdminUser({
         email,
         password,
         displayName,
         role
       });
       setAdminsList(prev => [newAdmin, ...prev]);
-      onShowToast(`تم تفويض المشرف (${email}) بصلاحية ${role} بنجاح!`, 'success');
-    } catch {
-      onShowToast('فشل إضافة المشرف', 'error');
+      onShowToast(
+        verificationSent
+          ? `تم تفويض المشرف (${email}) بصلاحية ${role}. اتبعتله رسالة تفعيل على الإيميل، ولازم يفتح الرابط الأول قبل أول دخول (يشوف مجلد Spam لو ما وصلتش).`
+          : `تم تفويض المشرف (${email}) بصلاحية ${role}، لكن رسالة تفعيل الإيميل ما اتبعتتش. اطلب منه يعمل "نسيت كلمة المرور" من شاشة الدخول أو أعد المحاولة.`,
+        verificationSent ? 'success' : 'info'
+      );
+    } catch (error: any) {
+      onShowToast(
+        error?.code === 'auth/email-already-in-use'
+          ? 'البريد ده مسجل قبل كده في Firebase. استخدم بريد تاني أو احذف الحساب القديم من لوحة Firebase.'
+          : (error?.message && !String(error.message).startsWith('Firebase') ? error.message : 'فشل إضافة المشرف'),
+        'error'
+      );
     } finally {
       setIsSavingAdmin(false);
     }

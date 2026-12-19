@@ -98,6 +98,46 @@ export const ForSaleSection: React.FC<ForSaleSectionProps> = ({ settings }) => {
     return `https://wa.me/${phone}?text=${text}`;
   };
 
+  if (!loading && items.length === 0) {
+    return (
+      <section id="for-sale-section" className="py-6 sm:py-8 bg-slate-50 border-t border-slate-200/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="rounded-2xl bg-white border border-slate-200 px-5 py-4 sm:px-7 sm:py-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xs text-center sm:text-right">
+            <div className="flex flex-col sm:flex-row items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#123b4a]/5 text-[#123b4a] flex items-center justify-center shrink-0">
+                <ShoppingBag className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="text-base sm:text-lg font-black text-[#123b4a]">أجهزة للبيع</h2>
+                <p className="text-xs sm:text-sm text-slate-600 font-semibold">
+                  مفيش أجهزة معروضة دلوقتي — ابعت مواصفات الجهاز اللي بتدور عليه وهنبلغك أول ما يتوفر.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <a
+                href={`https://wa.me/${settings.whatsappNumber.replace(/[^0-9]/g, '')}?text=${encodeURIComponent('السلام عليكم، بدور على جهاز منزلي بالمواصفات التالية:')}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-xs sm:text-sm transition-colors"
+              >
+                <MessageSquare className="w-4 h-4" />
+                <span>اسأل على واتساب</span>
+              </a>
+              <a
+                href={`tel:+${settings.phone1}`}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#123b4a] font-bold text-xs sm:text-sm transition-colors"
+              >
+                <PhoneCall className="w-4 h-4 text-[#d97706]" />
+                <span className="font-mono" dir="ltr">{settings.phone1Display}</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section id="for-sale-section" className="py-16 sm:py-20 bg-slate-50 border-t border-slate-200/80">
 

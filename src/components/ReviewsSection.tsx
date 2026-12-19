@@ -127,9 +127,9 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                 <Sparkles className="w-3.5 h-3.5" />
                 آراء العملاء
               </div>
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black leading-tight">
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black leading-tight">
                 تجاربكم تهمّنا
-              </h2>
+              </h1>
               <p className="mt-2 text-xs sm:text-sm text-slate-300 font-semibold max-w-xl">
                 بننشر الآراء بعد مراجعتها. لو تعاملت معانا، شاركنا رأيك.
               </p>
@@ -368,7 +368,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({
                     <option value="ثلاجة نوفروست">ثلاجة نوفروست</option>
                     <option value="غسالة أوتوماتيك">غسالة أوتوماتيك</option>
                     <option value="غسالة فوق أوتوماتيك">غسالة فوق أوتوماتيك</option>
-                    <option value="سمكرة ودوكو برومة">سمكرة وعلاج برومة الغسالة/الثلاجة</option>
+                    <option value="سمكرة ودوكو بارومة">سمكرة وعلاج بارومة الغسالة/الثلاجة</option>
                     <option value="تكييف سبليت">تكييف سبليت</option>
                     <option value="بوتاجاز 5 شعلة">بوتاجاز أو سخان</option>
                   </select>

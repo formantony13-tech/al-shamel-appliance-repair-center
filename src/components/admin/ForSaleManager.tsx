@@ -857,8 +857,7 @@ export const ForSaleManager: React.FC<ForSaleManagerProps> = ({
 
                       <a
                         href={generateWhatsAppLink(item)}
-                        target="_blank"
-                        rel="noreferrer"
+                        target="_blank" rel="noopener noreferrer"
                         className="p-2 rounded-xl text-emerald-600 hover:bg-emerald-50 border border-transparent hover:border-emerald-200 transition-colors"
                         title="مشاركة رابط استفسار واتساب"
                       >
@@ -1459,8 +1458,7 @@ export const ForSaleManager: React.FC<ForSaleManagerProps> = ({
               <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
                 <a
                   href={generateWhatsAppLink(previewItem)}
-                  target="_blank"
-                  rel="noreferrer"
+                  target="_blank" rel="noopener noreferrer"
                   className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs text-center flex items-center justify-center gap-2 transition-colors"
                 >
                   <MessageSquare className="w-4 h-4" />

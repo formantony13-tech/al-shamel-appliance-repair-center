@@ -1,5 +1,11 @@
 import { RepairWork, CustomerReview, AppSystemSettings, ApplianceForSale } from '../types';
 import illustrativeRefrigerator from '../assets/images/illustrative_refrigerator.webp';
+import samsungBaromaBefore from '../assets/images/works/samsung-baroma-before.webp';
+import samsungBaromaAfter from '../assets/images/works/samsung-baroma-after.webp';
+import fridgeBaromaBefore from '../assets/images/works/fridge-baroma-before.webp';
+import fridgeBaromaAfter from '../assets/images/works/fridge-baroma-after.webp';
+import whitepointWasherAfter from '../assets/images/works/whitepoint-washer-after.webp';
+import alaskaFreezerAfter from '../assets/images/works/alaska-freezer-after.webp';
 
 export const INITIAL_SETTINGS: AppSystemSettings = {
   centerName: 'مركز قطب للحل السريع',
@@ -25,9 +31,64 @@ export const INITIAL_SETTINGS: AppSystemSettings = {
   emergencyNotice: 'الزيارات المنزلية يوميًا من 8 صباحًا إلى 11 مساءً، بعد التأكد من التغطية والموعد المتاح'
 };
 
+// أعمال حقيقية موثقة من شغل المركز (قبل وبعد)
+export const INITIAL_WORKS: RepairWork[] = [
+  {
+    id: 'work-samsung-baroma-01',
+    title: 'علاج بارومة وتجديد دوكو غسالة سامسونج دايموند',
+    category: 'غسالات',
+    deviceType: 'غسالة أوتوماتيك',
+    brand: 'Samsung Diamond',
+    problem: 'صدأ وتآكل شديد (بارومة) في الجزء العلوي وحواف الهيكل المعدني للغسالة.',
+    solution: 'إزالة الصدأ ومعالجة الهيكل والسمكرة وإعادة دهان الدوكو بالكامل وتغليف الجهاز جاهز للتسليم.',
+    date: '2026',
+    image: samsungBaromaAfter,
+    beforeImage: samsungBaromaBefore,
+    warranty: 'الضمان حسب حالة الهيكل والإصلاح',
+    createdAt: '2026-01-10T10:00:00.000Z'
+  },
+  {
+    id: 'work-fridge-baroma-02',
+    title: 'تجديد شامل وعلاج بارومة ودهان دوكو لثلاجة',
+    category: 'ثلاجات',
+    deviceType: 'ثلاجة',
+    brand: 'تجديد شامل',
+    problem: 'تآكل وصدأ وتقشير واضح في دهان الثلاجة وبين البابين.',
+    solution: 'سمكرة الأجزاء المتآكلة ومعالجة البارومة بالكامل وإعادة دهان الثلاجة باللون الفضي وتغليفها للتسليم.',
+    date: '2026',
+    image: fridgeBaromaAfter,
+    beforeImage: fridgeBaromaBefore,
+    warranty: 'الضمان حسب نوع الإصلاح',
+    createdAt: '2026-01-12T10:00:00.000Z'
+  },
+  {
+    id: 'work-whitepoint-washer-03',
+    title: 'صيانة وتجهيز غسالة وايت بوينت أوتوماتيك',
+    category: 'غسالات',
+    deviceType: 'غسالة أوتوماتيك',
+    brand: 'White Point',
+    problem: 'فحص وتشغيل وصيانة دورية للغسالة قبل التسليم.',
+    solution: 'إتمام الصيانة والفحص الكامل والتأكد من سلامة التشغيل.',
+    date: '2026',
+    image: whitepointWasherAfter,
+    warranty: 'الضمان حسب نوع الإصلاح والقطعة',
+    createdAt: '2026-01-15T10:00:00.000Z'
+  },
+  {
+    id: 'work-alaska-freezer-04',
+    title: 'صيانة ديب فريزر رأسي ألاسكا',
+    category: 'ديب فريزر',
+    deviceType: 'ديب فريزر رأسي',
+    brand: 'Alaska',
+    problem: 'فحص التبريد والتشغيل بعد الشكوى من ضعف الأداء.',
+    solution: 'تشخيص العطل وإتمام الصيانة واختبار كفاءة التبريد.',
+    date: '2026',
+    image: alaskaFreezerAfter,
+    warranty: 'الضمان حسب نوع الإصلاح والقطعة',
+    createdAt: '2026-01-18T10:00:00.000Z'
+  }
+];
 
-// لا تُعرض أعمال تجريبية كأنها حالات عملاء حقيقية.
-export const INITIAL_WORKS: RepairWork[] = [];
 export const INITIAL_PRODUCTS_FOR_SALE: ApplianceForSale[] = [];
 
 // لا نضع آراء تجريبية أو أسماء افتراضية هنا. الآراء المنشورة تأتي من قاعدة البيانات بعد مراجعتها.

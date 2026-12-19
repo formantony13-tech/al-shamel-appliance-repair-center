@@ -213,10 +213,10 @@ export default function App() {
         page={detailPage}
         settings={settings}
         onBook={() => {
-          window.location.hash = '';
+          window.location.hash = '#/reviews-contact';
           window.setTimeout(() => {
             document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth' });
-          }, 60);
+          }, 120);
         }}
       />
     );
@@ -240,9 +240,47 @@ export default function App() {
               <ServicesSection onSelectService={handleSelectService} onOpenService={openServicePage} />
               <WhyUsSection settings={settings} />
               <ForSaleSection settings={settings} />
-              <section className="px-4 py-10 text-center sm:px-6 lg:px-8">
-                <a href="#/works" className="inline-flex items-center gap-2 rounded-xl bg-[#123b4a] px-6 py-3 text-sm font-black text-white shadow-md transition hover:bg-[#174c5d]">شاهد أعمالنا <ArrowLeft className="h-4 w-4" /></a>
-              </section>
+              {works.length > 0 && (
+                <section id="home-works-preview" className="py-12 sm:py-16 bg-white border-t border-slate-200/80">
+                  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                      <div>
+                        <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#d97706]/10 text-[#d97706] text-xs font-black mb-2">
+                          من شغل المركز الحقيقي
+                        </span>
+                        <h2 className="text-2xl sm:text-3xl font-black text-[#123b4a]">أحدث أعمالنا (قبل وبعد)</h2>
+                      </div>
+                      <a href="#/works" className="inline-flex items-center gap-2 rounded-xl bg-[#123b4a] px-5 py-2.5 text-xs sm:text-sm font-black text-white shadow-sm transition hover:bg-[#174c5d] self-start sm:self-auto">
+                        <span>عرض كل الأعمال ({works.length})</span>
+                        <ArrowLeft className="h-4 w-4" />
+                      </a>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+                      {works.slice(0, 4).map((work) => (
+                        <a
+                          key={work.id}
+                          href="#/works"
+                          className="group rounded-2xl overflow-hidden bg-slate-50 border border-slate-200 hover:border-[#d97706]/50 hover:shadow-lg transition-all flex flex-col"
+                        >
+                          <div className="relative aspect-[4/3] overflow-hidden bg-slate-200">
+                            <img src={work.image} alt={work.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                            <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
+                              <span className="px-2.5 py-0.5 rounded-lg bg-[#123b4a]/90 text-white text-[10px] font-black">{work.category}</span>
+                              {work.beforeImage && (
+                                <span className="px-2 py-0.5 rounded-lg bg-[#d97706] text-white text-[10px] font-black">قبل / بعد</span>
+                              )}
+                            </div>
+                          </div>
+                          <div className="p-3.5 text-right">
+                            <h3 className="text-sm font-black text-[#123b4a] leading-snug line-clamp-2 group-hover:text-[#d97706] transition-colors">{work.title}</h3>
+                            {work.brand && <p className="text-[11px] font-bold text-slate-500 mt-1">{work.brand}</p>}
+                          </div>
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+              )}
             </>
           )}
 

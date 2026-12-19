@@ -74,7 +74,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
     },
     {
       id: 'baroma-renovation',
-      title: 'علاج وسمكرة البرومة ودوكو الأجهزة',
+      title: 'علاج وسمكرة البارومة ودوكو الأجهزة',
       category: 'غسالات',
       icon: Hammer,
       color: 'from-amber-600 to-orange-600',
@@ -143,7 +143,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
         </div>
 
         {/* 6 Services Grid */}
-        <div className="services-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
+        <div className="services-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-3 md:gap-5">
           {services.map((service) => {
             const Icon = service.icon;
             return (

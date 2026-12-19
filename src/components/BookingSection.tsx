@@ -556,7 +556,7 @@ ${formData.issueDescription.trim()}
                       <textarea
                         required
                         rows={3}
-                        placeholder="مثال: الديب فريزر مش بيجمد / الثلاجة بتجمع ثلج ومش بتبرد أو بتنزل ميه / الغسالة بتعصر بصوت عالي أو بتسرب ميه أو فيها برومة..."
+                        placeholder="مثال: الديب فريزر مش بيجمد / الثلاجة بتجمع ثلج ومش بتبرد أو بتنزل ميه / الغسالة بتعصر بصوت عالي أو بتسرب ميه أو فيها بارومة..."
                         value={formData.issueDescription}
                         onChange={(e) => setFormData({ ...formData, issueDescription: e.target.value })}
                         className="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#123b4a]/20 focus:border-[#123b4a] transition-all"

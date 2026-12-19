@@ -33,6 +33,7 @@ import {
   signOut, 
   onAuthStateChanged,
   updateProfile,
+  sendEmailVerification,
   User 
 } from 'firebase/auth';
 import { 
@@ -41,20 +42,47 @@ import {
   uploadBytes, 
   getDownloadURL 
 } from 'firebase/storage';
+import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 // Initialize Firebase App
 const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 
+// App Check (reCAPTCHA v3) makes Firebase reject requests that do not come from this real site.
+// It switches on automatically once a reCAPTCHA v3 site key is put in
+// firebase-applet-config.json -> "recaptchaSiteKey" (see HANDOVER_AR.md for the steps).
+if (firebaseConfig.recaptchaSiteKey) {
+  try {
+    initializeAppCheck(app, {
+      provider: new ReCaptchaV3Provider(firebaseConfig.recaptchaSiteKey),
+      isTokenAutoRefreshEnabled: true
+    });
+  } catch (error) {
+    console.warn('App Check could not be initialised:', error);
+  }
+}
+
 // A secondary Auth instance lets the owner create another email/password user
 // without signing the owner out of the current browser session.
-export async function createSecondaryAuthUser(email: string, password: string): Promise<User> {
+export async function createSecondaryAuthUser(
+  email: string,
+  password: string
+): Promise<{ user: User; verificationSent: boolean }> {
   const secondaryApp = getApps().find((candidate) => candidate.name === 'admin-user-creator')
     ?? initializeApp(firebaseConfig, 'admin-user-creator');
   const secondaryAuth = getAuth(secondaryApp);
   const credential = await createUserWithEmailAndPassword(secondaryAuth, email, password);
+  // Firebase rules only trust verified emails, so the new admin must confirm the address
+  // before the first login. Without this email the account could never sign in.
+  let verificationSent = false;
+  try {
+    await sendEmailVerification(credential.user);
+    verificationSent = true;
+  } catch (error) {
+    console.warn('Could not send the verification email:', error);
+  }
   await signOut(secondaryAuth);
-  return credential.user;
+  return { user: credential.user, verificationSent };
 }
 
 // Initialize Firestore with robust caching and auto-detect long polling for sandboxed environments
@@ -64,6 +92,8 @@ try {
     app,
     {
       localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+      // Optional fields left undefined (for example a review with no bookingId) must not make a write fail.
+      ignoreUndefinedProperties: true,
       experimentalAutoDetectLongPolling: true
     },
     firebaseConfig.firestoreDatabaseId

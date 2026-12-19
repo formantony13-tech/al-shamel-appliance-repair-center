@@ -43,7 +43,7 @@ export const Footer: React.FC<FooterProps> = ({ settings }) => {
   const fb2 = settings?.facebookPage2 || FACEBOOK_PAGE_2;
 
   return (
-    <footer id="footer" className="bg-[#123b4a] text-white pt-16 pb-12 border-t border-white/10 relative overflow-hidden text-right" dir="rtl">
+    <footer id="footer" className="bg-[#123b4a] text-white pt-14 pb-24 sm:pb-16 border-t border-white/10 relative overflow-hidden text-right" dir="rtl">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Main Grid */}
@@ -85,25 +85,25 @@ export const Footer: React.FC<FooterProps> = ({ settings }) => {
             </h4>
             <ul className="space-y-2.5 text-xs sm:text-sm text-slate-300 font-semibold">
               <li>
-                <a href="#services" className="hover:text-[#d97706] transition-colors flex items-center gap-1.5">
+                <a href="#/#services" className="hover:text-[#d97706] transition-colors flex items-center gap-1.5">
                   <ChevronLeft className="w-3.5 h-3.5 text-[#d97706]" />
                   <span>صيانة الديب فريزر (صندوق وأدراج)</span>
                 </a>
               </li>
               <li>
-                <a href="#services" className="hover:text-[#d97706] transition-colors flex items-center gap-1.5">
+                <a href="#/#services" className="hover:text-[#d97706] transition-colors flex items-center gap-1.5">
                   <ChevronLeft className="w-3.5 h-3.5 text-[#d97706]" />
                   <span>صيانة الثلاجات النوفروست والديفروست</span>
                 </a>
               </li>
               <li>
-                <a href="#services" className="hover:text-[#d97706] transition-colors flex items-center gap-1.5">
+                <a href="#/#services" className="hover:text-[#d97706] transition-colors flex items-center gap-1.5">
                   <ChevronLeft className="w-3.5 h-3.5 text-[#d97706]" />
                   <span>صيانة الغسالات الأوتوماتيك وفوق أوتوماتيك</span>
                 </a>
               </li>
               <li>
-                <a href="#services" className="hover:text-[#d97706] transition-colors flex items-center gap-1.5">
+                <a href="#/#services" className="hover:text-[#d97706] transition-colors flex items-center gap-1.5">
                   <ChevronLeft className="w-3.5 h-3.5 text-[#d97706]" />
                   <span>سمكرة ودوكو وعلاج بارومة الأجهزة</span>
                 </a>
@@ -115,7 +115,7 @@ export const Footer: React.FC<FooterProps> = ({ settings }) => {
                 </a>
               </li>
               <li>
-                <a href="#services" className="hover:text-[#d97706] transition-colors flex items-center gap-1.5">
+                <a href="#/#services" className="hover:text-[#d97706] transition-colors flex items-center gap-1.5">
                   <ChevronLeft className="w-3.5 h-3.5 text-[#d97706]" />
                   <span>صيانة التكييفات والبوتاجازات</span>
                 </a>
@@ -190,15 +190,15 @@ export const Footer: React.FC<FooterProps> = ({ settings }) => {
             <p className="text-[11px] text-slate-400 font-normal mt-1">Developed by Eng. Sobhy</p>
           </div>
           <div className="flex items-center gap-4">
-            <a href="#hero" className="hover:text-white transition-colors">الرئيسية</a>
+            <a href="#/" className="hover:text-white transition-colors">الرئيسية</a>
             <span>•</span>
-            <a href="#services" className="hover:text-white transition-colors">الخدمات</a>
+            <a href="#/#services" className="hover:text-white transition-colors">الخدمات</a>
             <span>•</span>
-            <a href="#works" className="hover:text-white transition-colors">معرض الأعمال</a>
+            <a href="#/works" className="hover:text-white transition-colors">معرض الأعمال</a>
             <span>•</span>
             <a href="#for-sale-section" className="hover:text-white transition-colors">أجهزة للبيع</a>
             <span>•</span>
-            <a href="#booking" className="hover:text-white transition-colors">حجز صيانة</a>
+            <a href="#/reviews-contact" className="hover:text-white transition-colors">حجز صيانة</a>
           </div>
         </div>
 

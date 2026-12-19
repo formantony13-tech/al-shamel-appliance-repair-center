@@ -45,6 +45,8 @@ import {
   AuditLogSchema
 } from './schemas';
 import { validateEgyptianPhone } from './validation';
+import { writeBatch, getDocFromServer } from 'firebase/firestore';
+import { generateBookingId } from './ids';
 import { isMasterAdminEmail, MASTER_ADMIN_EMAIL } from '../config';
 import type { User } from 'firebase/auth';
 
@@ -63,6 +65,9 @@ const STORAGE_KEYS = {
 
 // Default System Settings
 export const DEFAULT_SETTINGS: AppSystemSettings = INITIAL_SETTINGS;
+
+// A cloud write that takes longer than this is treated as "not confirmed" so the form never hangs on a weak network.
+const CLOUD_WRITE_TIMEOUT_MS = 15000;
 
 // Helper: Run promise with a timeout fallback
 async function withTimeout<T>(promise: Promise<T>, timeoutMs = 3500, fallbackValue: T): Promise<T> {
@@ -119,17 +124,7 @@ export function clearPrivateLocalCaches(): void {
   });
 }
 
-// Generate an unguessable bearer token for the public tracking record.
-export function generateBookingId(): string {
-  const year = new Date().getFullYear();
-  const bytes = new Uint8Array(12);
-  if (typeof globalThis.crypto?.getRandomValues !== 'function') {
-    throw new Error('تعذر إنشاء كود متابعة آمن في هذا المتصفح. حدّث المتصفح وحاول مرة أخرى.');
-  }
-  globalThis.crypto.getRandomValues(bytes);
-  const randomToken = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('').toUpperCase();
-  return `BK-${year}-${randomToken}`;
-}
+export { generateBookingId };
 
 // Generate Standardized Collision-Resistant Unique Repair Job Code, e.g. JOB-2026-739412
 export function generateRepairJobId(): string {
@@ -299,7 +294,7 @@ export async function createAdminUser(data: {
   password: string;
   role: AdminRole;
   displayName?: string;
-}): Promise<AdminUser> {
+}): Promise<{ admin: AdminUser; verificationSent: boolean }> {
   const email = data.email.trim().toLowerCase();
   if (!email || isMasterAdminEmail(email)) {
     throw new Error('لا يمكن إضافة بريد المالك كمشرف إضافي.');
@@ -307,7 +302,7 @@ export async function createAdminUser(data: {
   if (data.password.length < 6) {
     throw new Error('كلمة مرور المشرف يجب أن تكون 6 أحرف على الأقل.');
   }
-  const authUser = await createSecondaryAuthUser(email, data.password);
+  const { user: authUser, verificationSent } = await createSecondaryAuthUser(email, data.password);
   const newAdmin: AdminUser = {
     id: authUser.uid,
     email,
@@ -318,7 +313,7 @@ export async function createAdminUser(data: {
   AdminUserSchema.parse(newAdmin);
   await setDoc(doc(db, COLLECTIONS.ADMINS, newAdmin.id), newAdmin);
   await recordAuditLog('ADMIN_CREATED', 'admins', newAdmin.id, `تم إنشاء حساب مشرف: ${newAdmin.email}`);
-  return newAdmin;
+  return { admin: newAdmin, verificationSent };
 }
 
 export async function deleteAdminUser(adminId: string): Promise<void> {
@@ -407,18 +402,21 @@ export async function createBooking(data: {
   const localTracking = getLocalCache<BookingTrackingRecord[]>(STORAGE_KEYS.BOOKING_TRACKING, []);
   setLocalCache(STORAGE_KEYS.BOOKING_TRACKING, [trackingRecord, ...localTracking]);
 
-  // Persist to Firestore: both the private booking and the public tracking card
+  // Persist to Firestore atomically: the private booking and the public tracking card are
+  // written together or not at all. 'syncState' is a local-only flag and is never sent to the cloud.
+  const { syncState: _localOnly, ...cloudBooking } = newBooking;
   try {
-    await Promise.all([
-      setDoc(doc(db, COLLECTIONS.BOOKINGS, bookingId), newBooking),
-      setDoc(doc(db, COLLECTIONS.BOOKING_TRACKING, bookingId), trackingRecord)
-    ]);
+    const batch = writeBatch(db);
+    batch.set(doc(db, COLLECTIONS.BOOKINGS, bookingId), cloudBooking);
+    batch.set(doc(db, COLLECTIONS.BOOKING_TRACKING, bookingId), trackingRecord);
+    const committed = await withTimeout(batch.commit().then(() => true), CLOUD_WRITE_TIMEOUT_MS, false);
+    if (!committed) throw new Error('Cloud write was not confirmed in time');
     newBooking.syncState = 'SYNCED';
 
     // Update sync state in local cache
     const updatedCache = getLocalCache<BookingRecord[]>(STORAGE_KEYS.BOOKINGS, []);
     setLocalCache(
-      STORAGE_KEYS.BOOKINGS, 
+      STORAGE_KEYS.BOOKINGS,
       updatedCache.map(b => b.id === bookingId ? { ...b, syncState: 'SYNCED' } : b)
     );
   } catch (error) {
@@ -440,6 +438,20 @@ export async function syncPendingBookings(): Promise<number> {
   let synced = 0;
   for (const booking of pending) {
     try {
+      // A write that timed out earlier may still have reached the server. Ask the server itself
+      // (never the local cache) so a booking that is already there is not created twice.
+      const alreadyThere = await withTimeout(
+        getDocFromServer(doc(db, COLLECTIONS.BOOKING_TRACKING, booking.id)),
+        8000,
+        null
+      );
+      if (alreadyThere && alreadyThere.exists()) {
+        booking.syncState = 'SYNCED';
+        synced++;
+        continue;
+      }
+
+      const now = new Date().toISOString();
       const trackingRecord: BookingTrackingRecord = {
         id: booking.id,
         status: booking.status,
@@ -449,15 +461,16 @@ export async function syncPendingBookings(): Promise<number> {
         hasWarranty: false,
         stage: calculateStageFromStatus(booking.status),
         createdAt: booking.createdAt,
-        updatedAt: new Date().toISOString()
+        updatedAt: now
       };
 
-      await Promise.all([
-        setDoc(doc(db, COLLECTIONS.BOOKINGS, booking.id), { ...booking, syncState: 'SYNCED', updatedAt: new Date().toISOString() }),
-        setDoc(doc(db, COLLECTIONS.BOOKING_TRACKING, booking.id), trackingRecord)
-      ]);
-      booking.syncState = 'SYNCED';
-      synced++;
+      const { syncState: _localOnly, ...cloudBooking } = booking;
+      const batch = writeBatch(db);
+      batch.set(doc(db, COLLECTIONS.BOOKINGS, booking.id), { ...cloudBooking, updatedAt: now });
+      batch.set(doc(db, COLLECTIONS.BOOKING_TRACKING, booking.id), trackingRecord);
+      const committed = await withTimeout(batch.commit().then(() => true), CLOUD_WRITE_TIMEOUT_MS, false);
+      booking.syncState = committed ? 'SYNCED' : 'SYNC_FAILED';
+      if (committed) synced++;
     } catch {
       booking.syncState = 'SYNC_FAILED';
     }
@@ -507,7 +520,7 @@ export async function getBookingTracking(
   if (!found) {
     return {
       success: false,
-      error: 'لم نتمكن من العثور على حجز بهذا الكود، يرجى التأكد من كتابة الكود بشكل صحيح (مثال: BK-2026-10294)'
+      error: 'لم نتمكن من العثور على حجز بهذا الكود، يرجى التأكد من كتابة الكود بشكل صحيح (الكود بالشكل ده: BK-2026-ثم 24 حرف ورقم، انسخه كما وصلك)'
     };
   }
 
@@ -517,14 +530,18 @@ export async function getBookingTracking(
   };
 }
 
+// Lets the dashboard warn the admin when the list on screen is only the copy saved on this device.
+export const bookingsFetchStatus = { stale: false };
+
 export async function fetchAllBookings(): Promise<BookingRecord[]> {
+  bookingsFetchStatus.stale = false;
   const localList = getLocalCache<BookingRecord[]>(STORAGE_KEYS.BOOKINGS, []);
 
   try {
     const q = query(collection(db, COLLECTIONS.BOOKINGS), orderBy('createdAt', 'desc'));
     const remoteDocs = await withTimeout(
       getDocs(q).then(snap => snap.docs.map(d => d.data() as BookingRecord)),
-      3500,
+      12000,
       null
     );
 
@@ -535,6 +552,7 @@ export async function fetchAllBookings(): Promise<BookingRecord[]> {
   } catch (error) {
     console.warn('Could not fetch remote bookings, returning local cache:', error);
   }
+  bookingsFetchStatus.stale = true;
 
   return localList;
 }
@@ -1125,10 +1143,11 @@ export async function submitCustomerReview(data: {
     image: data.image || '',
     avatarLetter,
     verified: false,
-    bookingId: data.bookingId?.trim() || undefined,
     status: 'PENDING',
     createdAt: now
   };
+  const linkedBookingId = data.bookingId?.trim();
+  if (linkedBookingId) newReview.bookingId = linkedBookingId;
 
   ReviewSchema.parse(newReview);
 

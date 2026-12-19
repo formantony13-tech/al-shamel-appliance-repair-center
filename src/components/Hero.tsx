@@ -75,7 +75,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenBooking, settings }) => {
                 </div>
                 <div className="flex items-center gap-1.5 bg-slate-50 p-2 rounded-xl border border-slate-100">
                   <Hammer className="h-4 w-4 shrink-0 text-rose-500" aria-hidden="true" />
-                  <span>علاج وسمكرة البرومة والدوكو للأجهزة</span>
+                  <span>علاج وسمكرة البارومة والدوكو للأجهزة</span>
                 </div>
               </div>
             </div>

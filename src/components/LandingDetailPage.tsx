@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Calendar, CheckCircle2, MapPin, Phone, ShieldCheck, Wrench } from 'lucide-react';
+import { ArrowLeft, Calendar, CheckCircle2, MapPin, Phone, ShieldCheck, Wrench } from 'lucide-react';
 import { AREA_LANDING_PAGES, AreaLandingPage, SERVICE_LANDING_PAGES, ServiceLandingPage } from '../data/landingPages';
 import { AppSystemSettings } from '../types';
 import { DISPLAY_PHONE_1, PHONE_NUMBER_1, CENTER_NAME } from '../config';
@@ -60,7 +60,7 @@ export const LandingDetailPage: React.FC<LandingDetailPageProps> = ({ page, sett
               <p className="mt-5 max-w-2xl text-sm font-semibold leading-8 text-slate-200 sm:text-base">{page.description}</p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <button type="button" onClick={onBook} className="inline-flex items-center gap-2 rounded-xl bg-[#d97706] px-5 py-3 text-sm font-black text-white shadow-lg transition hover:bg-[#b45309] active:scale-95">
-                  اطلب فنيًا الآن <ArrowRight className="h-4 w-4" />
+                  اطلب فنيًا الآن <ArrowLeft className="h-4 w-4" />
                 </button>
                 <button type="button" onClick={homeHash} className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/20">
                   العودة للموقع الرئيسي

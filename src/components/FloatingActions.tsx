@@ -48,7 +48,7 @@ export const FloatingActions: React.FC<FloatingActionsProps> = ({ settings }) =>
   return (
     <>
       {/* Floating Buttons Container - Bottom Left (RTL Friendly) */}
-      <div id="floating-actions" className="fixed bottom-5 left-4 sm:left-6 z-40 flex flex-col items-center gap-3">
+      <div id="floating-actions" className="hidden sm:flex fixed bottom-5 left-6 z-40 flex-col items-center gap-3">
         
         {/* Scroll To Top Button */}
         {showScrollTop && (
@@ -177,6 +177,32 @@ export const FloatingActions: React.FC<FloatingActionsProps> = ({ settings }) =>
           </button>
         </div>
 
+      </div>
+
+      {/* Mobile Sticky Bottom Contact Bar */}
+      <div
+        id="mobile-sticky-bar"
+        className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-2 shadow-[0_-4px_20px_rgba(15,23,42,0.08)]"
+        dir="rtl"
+      >
+        <div className="grid grid-cols-2 gap-2">
+          <a
+            href={`tel:+${phone1}`}
+            className="flex items-center justify-center gap-2 rounded-xl bg-[#123b4a] py-2.5 text-xs font-black text-white shadow-sm active:scale-95 transition"
+          >
+            <Phone className="w-4 h-4 text-[#d97706]" />
+            <span>اتصل الآن</span>
+          </a>
+          <a
+            href={`https://wa.me/${phone1}?text=${encodeURIComponent(`السلام عليكم، عايز أستفسر عن صيانة جهاز منزلي لدى ${centerName}.`)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-center gap-2 rounded-xl bg-[#25D366] py-2.5 text-xs font-black text-white shadow-sm active:scale-95 transition"
+          >
+            <MessageSquare className="w-4 h-4" />
+            <span>واتساب</span>
+          </a>
+        </div>
       </div>
 
     </>

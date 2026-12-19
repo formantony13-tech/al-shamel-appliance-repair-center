@@ -9,6 +9,10 @@ export function safePublicCopy(value: string | null | undefined, fallback: strin
 
 /** Older Firestore settings may still contain the previous incorrect business location. */
 export function safeRegionCopy(value: string | null | undefined, fallback = 'محافظة البحيرة'): string {
-  const text = value?.trim();
-  return text && !UNSUPPORTED_LOCATIONS.test(text) ? text : fallback;
+  const cleaned = (value || '')
+    .replace(/^[\s\-–—•·|,/]+/, '')
+    .replace(/[\s\-–—•·|,/]+$/, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  return cleaned && !UNSUPPORTED_LOCATIONS.test(cleaned) ? cleaned : fallback;
 }

@@ -24,7 +24,8 @@ interface WorksGalleryProps {
 }
 
 // Fallback image if user URL or external link fails
-const DEFAULT_FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1584568694244-14fbdf83bd30?auto=format&fit=crop&w=900&q=80';
+import fallbackRepairImg from '../assets/images/illustrative_refrigerator.webp';
+const DEFAULT_FALLBACK_IMAGE = fallbackRepairImg;
 
 export const WorksGallery: React.FC<WorksGalleryProps> = ({
   works,
@@ -56,9 +57,9 @@ export const WorksGallery: React.FC<WorksGalleryProps> = ({
               <Camera className="w-3.5 h-3.5" />
               معرض الأعمال
             </div>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#123b4a] leading-tight">
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#123b4a] leading-tight">
               معرض أعمال {CENTER_NAME}
-            </h2>
+            </h1>
             <p className="mt-3 text-sm sm:text-base text-slate-600 font-semibold max-w-2xl leading-relaxed">
               تظهر هنا صور أعمال الصيانة بعد إضافتها، مع نوع الجهاز وتفاصيل الإصلاح.
             </p>
@@ -298,7 +299,7 @@ export const WorksGallery: React.FC<WorksGalleryProps> = ({
                         showBeforeTab ? 'bg-rose-600 text-white' : 'text-white/80 hover:text-white'
                       }`}
                     >
-                      قبل الصيانة (العطل والبرومة)
+                      قبل الصيانة (العطل والبارومة)
                     </button>
                   </div>
                 )}
