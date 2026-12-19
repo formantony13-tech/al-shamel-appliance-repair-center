@@ -110,10 +110,24 @@ export default function App() {
         console.error('Error loading initial data from Firestore:', err);
       }
     }
-    const timer = window.setTimeout(() => void initData(), 450);
+    const isSmallScreen = window.matchMedia('(max-width: 640px)').matches;
+    const idleTimeoutMs = 1200;
+    const idleWindow = window as unknown as {
+      requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
+      cancelIdleCallback?: (handle: number) => void;
+    };
+    let idleCallbackId: number | undefined;
+    const startupTimer = window.setTimeout(() => {
+      if (isSmallScreen && typeof idleWindow.requestIdleCallback === 'function') {
+        idleCallbackId = idleWindow.requestIdleCallback(() => void initData(), { timeout: idleTimeoutMs });
+      } else {
+        void initData();
+      }
+    }, isSmallScreen ? 600 : 450);
     return () => {
       cancelled = true;
-      window.clearTimeout(timer);
+      window.clearTimeout(startupTimer);
+      if (idleCallbackId !== undefined) idleWindow.cancelIdleCallback?.(idleCallbackId);
     };
   }, []);
 
